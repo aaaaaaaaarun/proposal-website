@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>A Little Question</title>
+	<link rel="icon" type="image/svg+xml" href="heart.svg">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--ink: #38252d;
+			--rose: #e94f73;
+			--rose-dark: #c9365a;
+			--cream: #fff8f0;
+			--pink: #ffe0e6;
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			min-height: 100vh;
+			margin: 0;
+			display: grid;
+			place-items: center;
+			overflow-x: hidden;
+			overflow-y: auto;
+			color: var(--ink);
+			background:
+				radial-gradient(circle at 12% 18%, rgba(255, 255, 255, .8) 0 4px, transparent 5px),
+				radial-gradient(circle at 85% 80%, rgba(255, 255, 255, .7) 0 3px, transparent 4px),
+				linear-gradient(135deg, #ffd9df, #fff0d9 52%, #ffd3dc);
+			font-family: Georgia, 'Times New Roman', serif;
+		}
+
+		#celebration {
+			position: fixed;
+			inset: 0;
+			overflow: hidden;
+			pointer-events: none;
+			z-index: 2;
+		}
+
+		.celebration-heart,
+		.confetti {
+			position: absolute;
+			top: 110%;
+			display: block;
+		}
+
+		.celebration-heart {
+			color: var(--rose);
+			font-size: var(--size);
+			animation: float-heart var(--duration) ease-in forwards;
+			animation-delay: var(--delay);
+		}
+
+		.confetti {
+			width: 10px;
+			height: 16px;
+			background: var(--color);
+			transform: rotate(var(--rotation));
+			animation: fall var(--duration) ease-in forwards;
+			animation-delay: var(--delay);
+		}
+
+		main {
+			width: min(92vw, 680px);
+			padding: clamp(2rem, 7vw, 5rem) clamp(1.25rem, 6vw, 4rem);
+			text-align: center;
+			background: rgba(255, 248, 240, .88);
+			border: 1px solid rgba(255, 255, 255, .8);
+			border-radius: 24px;
+			box-shadow: 0 24px 60px rgba(113, 48, 68, .16);
+			animation: appear .7s ease-out both;
+		}
+
+		.heart {
+			display: block;
+			margin-bottom: 1rem;
+			color: var(--rose);
+			font-size: 3rem;
+			line-height: 1;
+			animation: pulse 1.5s ease-in-out infinite;
+		}
+
+		h1 {
+			margin: 0;
+			font-size: clamp(2.25rem, 8vw, 4.6rem);
+			line-height: .98;
+			font-weight: 400;
+			letter-spacing: 0;
+			font-family: 'Playfair Display', Georgia, serif;
+		}
+
+		p {
+			margin: 1.25rem 0 0;
+			font-family: Arial, sans-serif;
+			font-size: 1rem;
+			line-height: 1.6;
+		}
+
+		.button-area {
+			position: relative;
+			min-height: 132px;
+			margin-top: 2rem;
+		}
+
+		.memory {
+			max-width: 360px;
+			margin: .5rem auto 0;
+		}
+
+		.memory-photo,
+		.memory-placeholder {
+			width: 100%;
+			aspect-ratio: 16 / 9;
+			border-radius: 16px;
+			box-shadow: 0 12px 24px rgba(113, 48, 68, .14);
+		}
+
+		.memory-photo {
+			display: block;
+			object-fit: cover;
+			border: 5px solid white;
+		}
+
+		.memory-placeholder {
+			display: grid;
+			place-items: center;
+			padding: 1rem;
+			color: var(--rose-dark);
+			background: linear-gradient(135deg, #ffe8ec, #fff5e6);
+			border: 1px dashed rgba(201, 54, 90, .4);
+			font: 600 .85rem Arial, sans-serif;
+		}
+
+		.memory figcaption {
+			margin-top: .7rem;
+			color: rgba(56, 37, 45, .7);
+			font: italic .9rem Arial, sans-serif;
+		}
+
+		.personal-note {
+			position: relative;
+			max-width: 430px;
+			margin: 1.5rem auto 0;
+			padding: 1.4rem 1.5rem 1.3rem;
+			color: #5a3d43;
+			background: #fffdf7;
+			border-left: 4px solid #e7b06b;
+			box-shadow: 0 10px 20px rgba(113, 48, 68, .12);
+			font: italic 1.05rem/1.6 Georgia, serif;
+			transform: rotate(-1deg);
+		}
+
+		.note-text::after {
+			content: '|';
+			margin-left: 2px;
+			color: var(--rose);
+			animation: blink .8s step-end infinite;
+		}
+
+		.note-text.complete::after {
+			display: none;
+		}
+
+		.personal-note::before {
+			content: 'A little note for you';
+			display: block;
+			margin-bottom: .55rem;
+			color: var(--rose-dark);
+			font: 700 .68rem/1 Arial, sans-serif;
+			letter-spacing: .08em;
+			text-transform: uppercase;
+		}
+
+		button {
+			min-width: 112px;
+			padding: .85rem 1.5rem;
+			border: 0;
+			border-radius: 999px;
+			color: white;
+			cursor: pointer;
+			font: 700 1rem Arial, sans-serif;
+			transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+		}
+
+		button:hover,
+		button:focus-visible {
+			transform: translateY(-3px);
+			box-shadow: 0 9px 18px rgba(113, 48, 68, .18);
+			outline: 3px solid rgba(233, 79, 115, .25);
+			outline-offset: 3px;
+		}
+
+		#yesButton {
+			position: absolute;
+			left: 50%;
+			top: 0;
+			background: var(--rose);
+			transform: translateX(calc(-100% - 12px));
+			box-shadow: 0 8px 20px rgba(201, 54, 90, .24);
+		}
+
+		#yesButton:hover,
+		#yesButton:focus-visible {
+			transform: translateX(calc(-100% - 12px)) translateY(-3px);
+			background: var(--rose-dark);
+		}
+
+		#noButton {
+			position: absolute;
+			left: calc(50% + 12px);
+			top: 0;
+			background: #9d7b84;
+			transition: left .22s ease, top .22s ease, transform .2s ease;
+		}
+
+		.success {
+			display: none;
+			opacity: 0;
+			transition: opacity .3s ease;
+		}
+
+		.question {
+			transition: opacity .3s ease;
+		}
+
+		.success h1 {
+			color: var(--rose-dark);
+		}
+
+		.success .heart {
+			font-size: 4rem;
+		}
+
+		#replayButton {
+			min-width: 0;
+			padding: .55rem 1rem;
+			margin-top: 1.75rem;
+			color: var(--rose-dark);
+			background: transparent;
+			border: 1px solid rgba(201, 54, 90, .35);
+			font-size: .85rem;
+		}
+
+		#replayButton:hover,
+		#replayButton:focus-visible {
+			background: var(--pink);
+		}
+
+		body.accepted main {
+			animation: celebrate .65s ease-out both;
+		}
+
+		body.accepted .question {
+			display: none;
+		}
+
+		body.accepted .success {
+			display: block;
+			opacity: 1;
+		}
+
+		body.replaying .question,
+		body.replaying .success {
+			opacity: 0;
+		}
+
+		@keyframes appear {
+			from { opacity: 0; transform: translateY(18px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+
+		@keyframes celebrate {
+			0% { transform: scale(.96); }
+			65% { transform: scale(1.02); }
+			100% { transform: scale(1); }
+		}
+
+		@keyframes pulse {
+			50% { transform: scale(1.12); }
+		}
+
+		@keyframes float-heart {
+			0% { opacity: 0; transform: translateY(0) rotate(0); }
+			15% { opacity: .9; }
+			100% { opacity: 0; transform: translateY(-125vh) rotate(25deg); }
+		}
+
+		@keyframes fall {
+			0% { opacity: 1; transform: translateY(0) rotate(0); }
+			100% { opacity: 0; transform: translateY(-125vh) rotate(540deg); }
+		}
+
+		@keyframes blink {
+			50% { opacity: 0; }
+		}
+
+		@media (max-width: 480px) {
+			main {
+				border-radius: 18px;
+			}
+
+			.button-area {
+				min-height: 180px;
+			}
+		}
+	</style>
+</head>
+<body>
+	<main>
+		<section class="question" aria-labelledby="question-title">
+			<span class="heart" aria-hidden="true">♥</span>
+			<h1 id="question-title">Hey ponnaa..Ekm pokummbo orumich pokaaa.?</h1>
+			<p>Alojich paranja mathi</p>
+			<div class="button-area" id="buttonArea">
+				<button id="yesButton" type="button">Yes</button>
+				<button id="noButton" type="button">No</button>
+			</div>
+			<figure class="memory">
+				<img class="memory-photo" src="agents/v.jpeg" alt="A favorite memory" hidden>
+				<figcaption>One of my favorite memories with you</figcaption>
+			</figure>
+			<p class="personal-note"><span class="note-text" aria-label="Sree Lekshmi, I'm not hoping that you will fall in love with me. But being with you makes me the happiest man in the world."></span></p>
+		</section>
+
+		<section class="success" aria-live="polite">
+			<span class="heart" aria-hidden="true">♥</span>
+			<h1>hehahahahe </h1>
+			<p>Enik ariya ne sammathikunn😌🤭</p>
+			<button id="replayButton" type="button">Replay</button>
+		</section>
+	</main>
+	<div id="celebration" aria-hidden="true"></div>
+	<audio id="yesMusic" preload="auto" src="agents/yes.mp3"></audio>
+	<audio id="noMusic" preload="auto" src="agents/no.mp3"></audio>
+	<audio id="successMusic" preload="auto" src="agents/success.mp3"></audio>
+
+	<script>
+		const buttonArea = document.querySelector('#buttonArea');
+		const yesButton = document.querySelector('#yesButton');
+		const noButton = document.querySelector('#noButton');
+		const replayButton = document.querySelector('#replayButton');
+		const memoryPhoto = document.querySelector('.memory-photo');
+		const memoryPlaceholder = document.querySelector('.memory-placeholder');
+		const noteText = document.querySelector('.note-text');
+		const automaticTracks = [
+			document.querySelector('#yesMusic'),
+			document.querySelector('#noMusic'),
+			document.querySelector('#successMusic')
+		];
+		const noMusic = document.querySelector('#noMusic');
+		let noMusicStopTimer;
+		let audioUnlocked = false;
+
+		function playAutomaticTrack(track) {
+			automaticTracks.forEach((audio) => {
+				if (audio !== track) {
+					audio.pause();
+					audio.currentTime = 0;
+				}
+			});
+			if (track.paused) {
+				track.currentTime = 0;
+				track.play().catch(() => {});
+			}
+		}
+
+		function stopNoMusic() {
+			clearTimeout(noMusicStopTimer);
+			noMusic.pause();
+			noMusic.currentTime = 0;
+		}
+
+		function unlockAudio() {
+			if (audioUnlocked) return;
+			audioUnlocked = true;
+			automaticTracks.forEach((audio) => {
+				audio.muted = true;
+				audio.play().then(() => {
+					audio.pause();
+					audio.currentTime = 0;
+					audio.muted = false;
+				}).catch(() => {
+					audio.muted = false;
+				});
+			});
+		}
+
+		document.addEventListener('pointerdown', unlockAudio, { once: true });
+		document.addEventListener('click', unlockAudio, { once: true });
+
+		memoryPhoto.addEventListener('load', () => {
+			memoryPhoto.hidden = false;
+			if (memoryPlaceholder) memoryPlaceholder.hidden = true;
+		});
+		memoryPhoto.addEventListener('error', () => {
+			memoryPhoto.hidden = true;
+			if (memoryPlaceholder) memoryPlaceholder.hidden = false;
+		});
+		if (memoryPhoto.complete && memoryPhoto.naturalWidth > 0) {
+			memoryPhoto.hidden = false;
+			if (memoryPlaceholder) memoryPlaceholder.hidden = true;
+		}
+
+		const noteMessage = noteText.getAttribute('aria-label');
+		let noteIndex = 0;
+
+		function typeNote() {
+			if (noteIndex < noteMessage.length) {
+				noteText.textContent += noteMessage[noteIndex];
+				noteIndex += 1;
+				setTimeout(typeNote, 35);
+			} else {
+				noteText.classList.add('complete');
+			}
+		}
+
+		typeNote();
+
+		yesButton.addEventListener('click', () => {
+			document.body.classList.add('accepted');
+			playAutomaticTrack(document.querySelector('#successMusic'));
+			createCelebration();
+		});
+
+		function playYesMusic() {
+			playAutomaticTrack(document.querySelector('#yesMusic'));
+		}
+
+		yesButton.addEventListener('pointerenter', playYesMusic);
+		yesButton.addEventListener('pointerover', playYesMusic);
+		yesButton.addEventListener('pointerdown', playYesMusic);
+		yesButton.addEventListener('pointerdown', unlockAudio);
+
+		replayButton.addEventListener('click', () => {
+			document.body.classList.add('replaying');
+			document.querySelector('#celebration').replaceChildren();
+			automaticTracks.forEach((audio) => {
+				audio.pause();
+				audio.currentTime = 0;
+			});
+			noButton.style.left = '';
+			noButton.style.top = '';
+
+			setTimeout(() => {
+				document.body.classList.remove('accepted', 'replaying');
+			}, 300);
+		});
+
+		function createCelebration() {
+			const celebration = document.querySelector('#celebration');
+			const colors = ['#e94f73', '#c9365a', '#f3b562', '#fff8f0'];
+
+			for (let index = 0; index < 14; index += 1) {
+				const heart = document.createElement('span');
+				heart.className = 'celebration-heart';
+				heart.textContent = '♥';
+				heart.style.left = `${Math.random() * 100}%`;
+				heart.style.setProperty('--size', `${1.2 + Math.random() * 1.8}rem`);
+				heart.style.setProperty('--duration', `${3 + Math.random() * 2}s`);
+				heart.style.setProperty('--delay', `${Math.random() * .8}s`);
+				celebration.appendChild(heart);
+			}
+
+			for (let index = 0; index < 28; index += 1) {
+				const piece = document.createElement('span');
+				piece.className = 'confetti';
+				piece.style.left = `${Math.random() * 100}%`;
+				piece.style.setProperty('--color', colors[index % colors.length]);
+				piece.style.setProperty('--rotation', `${Math.random() * 180}deg`);
+				piece.style.setProperty('--duration', `${2.5 + Math.random() * 2}s`);
+				piece.style.setProperty('--delay', `${Math.random() * .6}s`);
+				celebration.appendChild(piece);
+			}
+		}
+
+		function moveNoButton(pointerX, pointerY) {
+			const areaRect = buttonArea.getBoundingClientRect();
+			const areaWidth = buttonArea.clientWidth;
+			const areaHeight = buttonArea.clientHeight;
+			const buttonWidth = noButton.offsetWidth;
+			const buttonHeight = noButton.offsetHeight;
+			const maxLeft = Math.max(0, areaWidth - buttonWidth);
+			const maxTop = Math.max(0, areaHeight - buttonHeight);
+			const clearance = 115;
+			let nextLeft = Math.random() * maxLeft;
+			let nextTop = Math.random() * maxTop;
+
+			if (Number.isFinite(pointerX) && Number.isFinite(pointerY)) {
+				for (let attempt = 0; attempt < 40; attempt += 1) {
+					const candidateLeft = Math.random() * maxLeft;
+					const candidateTop = Math.random() * maxTop;
+					const candidateRect = {
+						left: areaRect.left + candidateLeft,
+						top: areaRect.top + candidateTop,
+						right: areaRect.left + candidateLeft + buttonWidth,
+						bottom: areaRect.top + candidateTop + buttonHeight
+					};
+					const closestX = Math.max(candidateRect.left, Math.min(pointerX, candidateRect.right));
+					const closestY = Math.max(candidateRect.top, Math.min(pointerY, candidateRect.bottom));
+
+					if (Math.hypot(pointerX - closestX, pointerY - closestY) >= clearance) {
+						nextLeft = candidateLeft;
+						nextTop = candidateTop;
+						break;
+					}
+				}
+			}
+
+			noButton.style.left = `${nextLeft}px`;
+			noButton.style.top = `${nextTop}px`;
+		}
+
+		document.addEventListener('pointermove', (event) => {
+			const areaRect = buttonArea.getBoundingClientRect();
+			if (event.clientX < areaRect.left || event.clientX > areaRect.right || event.clientY < areaRect.top || event.clientY > areaRect.bottom) {
+				stopNoMusic();
+				return;
+			}
+
+			const buttonRect = noButton.getBoundingClientRect();
+			const closestX = Math.max(buttonRect.left, Math.min(event.clientX, buttonRect.right));
+			const closestY = Math.max(buttonRect.top, Math.min(event.clientY, buttonRect.bottom));
+			const distance = Math.hypot(event.clientX - closestX, event.clientY - closestY);
+
+			if (distance < 115) {
+				playAutomaticTrack(noMusic);
+				moveNoButton(event.clientX, event.clientY);
+				clearTimeout(noMusicStopTimer);
+				noMusicStopTimer = setTimeout(() => {
+					const movedButtonRect = noButton.getBoundingClientRect();
+					const movedClosestX = Math.max(movedButtonRect.left, Math.min(event.clientX, movedButtonRect.right));
+					const movedClosestY = Math.max(movedButtonRect.top, Math.min(event.clientY, movedButtonRect.bottom));
+
+					if (Math.hypot(event.clientX - movedClosestX, event.clientY - movedClosestY) >= 115) {
+						stopNoMusic();
+					}
+				}, 250);
+			} else {
+				stopNoMusic();
+			}
+		});
+
+		noButton.addEventListener('focus', moveNoButton);
+		noButton.addEventListener('pointerdown', (event) => {
+			unlockAudio();
+			playAutomaticTrack(noMusic);
+			moveNoButton(event.clientX, event.clientY);
+		});
+	</script>
+</body>
+</html>
